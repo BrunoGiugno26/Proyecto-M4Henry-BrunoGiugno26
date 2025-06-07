@@ -2,6 +2,7 @@ import React from "react"
 import NavbarItem from "./NavbarItem"
 import { navbarLinks } from "@/constants/Navbar"
 import Link from "next/link"
+import Image from "next/image"
 
 const Navbar = () =>{
     return(
@@ -10,7 +11,16 @@ const Navbar = () =>{
     <div className="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl p-4">
         {/*Logo App*/}
         <Link href="#" className="flex items-center space-x-3 rtl:space-x-reverse">
-            <img src="/images/App-Logo.png" className="h-10" alt="Giugno-Distribuciones" />
+            <Image
+                        src="/images/App-Logo.png" // Ruta de tu imagen
+                        alt="Giugno-Distribuciones" // Tu texto alternativo
+                        width={40} // Define un ancho fijo para tu logo (h-10 es 40px)
+                        height={40} // Define una altura fija para tu logo (h-10 es 40px)
+                        className="h-10" // Mantén la clase de Tailwind para el tamaño, aunque width/height ya lo controlan
+                                         // Next.js Image usa width/height como propiedades, no como clases CSS para el tamaño final del viewport.
+                                         // La clase `h-10` puede ser útil para la disposición si no se usa `fill`.
+                                         // Para logos, es común definir width y height fijos.
+                    />
             <span className="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">Giugno Distribuciones</span>
         </Link>
         {/*Right accion buttons*/}
@@ -41,4 +51,9 @@ const Navbar = () =>{
 }
 
 export default Navbar
+
+
+
+
+
 
