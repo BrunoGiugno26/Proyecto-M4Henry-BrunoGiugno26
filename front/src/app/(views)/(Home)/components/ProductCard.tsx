@@ -3,19 +3,20 @@ import React, { FC } from "react";
 import Image from "next/image"; 
 import Link from "next/link";
 import { routes } from "@/routes";
+import Button from "@/components/UI/Button";
 
-const ProductCard: FC<Partial<IProduct>> = ({name, description, price, stock, image}) => { // Asegúrate de que 'id' se pasa aquí
+const ProductCard: FC<Partial<IProduct>> = ({id,name, description, price, stock, image}) => { // Asegúrate de que 'id' se pasa aquí
   // Construye la ruta de detalle del producto si usas IDs
 
   const generateUrl = (id:string | number) => {
-    return `${routes.products}/${id}`;
+    return `${routes.product_detail}/${id}/${name?.toLowerCase().replace(/\s+/g, '-')}`;
   }
 
 return (
     <div className="w-full max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
       {/* Enlace de la imagen del producto */}
       {/* Si usas Link de Next.js, pasa `href` dinámicamente */}
-    <Link href={generateUrl(name||"default-id")}>
+    <Link href={generateUrl(id||"default-id")}>
     <div className="relative w-full h-52">
         <Image
         fill
@@ -51,9 +52,10 @@ return (
             {stock !== undefined ? `Stock: ${stock}` : "Sin stock"}
         </span>
           {/* MANTENEMOS COMO <a> ENLACE CON SUS ESTILOS DE COLOR PRIMARY */}
-        <a href="#" className="text-white bg-primary-500 hover:bg-primary-400 focus:ring-4 focus:outline-none focus:ring-primary-300 w-full font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-500 dark:hover:bg-primary-400 dark:focus:ring-primary-300">
-            Añadir al carrito
-        </a>
+        <Button
+        label= "Añadir al carrito"
+        className="w-full"
+        />
         </div>
     </div>
     </div>

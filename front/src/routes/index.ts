@@ -2,11 +2,11 @@
 
 export const routes = {
 home: "/",
-about: "/about",
-services: "/services",
-contact: "/contact",
 login: "/login",
 register: "/register",
-dashboard: "/dashboard",
-products: "/products",
+profile: "/profile",
+product_detail: "/product-detail",
+cart:"/cart",
+landing: "/landing",
+not_found: "/not-found",
 };

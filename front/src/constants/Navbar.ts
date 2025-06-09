@@ -7,16 +7,19 @@ export const navbarLinks: NavbarItemProps[] = [
     label: "Inicio",
     href: routes.home,
 },
-{
-    label: "Acerca de",
-    href: routes.about,
+{    label: "Cart",
+    href: routes.cart,
 },
 {
-    label: "Servicios",
-    href: routes.services,
+    label: "Perfil",
+    href: routes.profile,
 },
 {
-    label: "Contacto",
-    href: routes.contact,
+    label: "Productos",
+    href: routes.product_detail,
+},
+{
+    label: "Landing",
+    href: routes.landing
 },
 ];
