@@ -3,6 +3,7 @@ import NavbarItem from "./NavbarItem"
 import { navbarLinks } from "@/constants/Navbar"
 import Link from "next/link"
 import Image from "next/image"
+import AuthNav from "./AuthNav"
 
 const Navbar = () =>{
     return(
@@ -12,22 +13,17 @@ const Navbar = () =>{
         {/*Logo App*/}
         <Link href="#" className="flex items-center space-x-3 rtl:space-x-reverse">
             <Image
-                        src="/images/App-Logo.png" // Ruta de tu imagen
-                        alt="Giugno-Distribuciones" // Tu texto alternativo
-                        width={40} // Define un ancho fijo para tu logo (h-10 es 40px)
-                        height={40} // Define una altura fija para tu logo (h-10 es 40px)
-                        className="h-10" // Mantén la clase de Tailwind para el tamaño, aunque width/height ya lo controlan
-                                         // Next.js Image usa width/height como propiedades, no como clases CSS para el tamaño final del viewport.
-                                         // La clase `h-10` puede ser útil para la disposición si no se usa `fill`.
-                                         // Para logos, es común definir width y height fijos.
+                        src="/images/App-Logo.png" 
+                        alt="Giugno-Distribuciones" 
+                        width={40} 
+                        height={40} 
+                        className="h-10" 
+                                        
                     />
             <span className="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">Giugno Distribuciones</span>
         </Link>
-        {/*Right accion buttons*/}
-        <div className="flex items-center space-x-6 rtl:space-x-reverse">
-            <Link href="#" className="text-sm text-primary-300 hover:underline">Registrarse</Link>
-            <Link href="#" className="text-sm text-primary-300 hover:underline">Iniciar sesión</Link>
-        </div>
+        <AuthNav/>
+        
     </div>
 </nav>
 <nav className="bg-gray-50 dark:bg-gray-700">
