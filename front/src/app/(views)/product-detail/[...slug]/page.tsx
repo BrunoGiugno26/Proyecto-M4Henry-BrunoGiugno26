@@ -1,4 +1,3 @@
-import productsSample from "@/helpers/products";
 import { Params, SearchParams } from "@/types";
 import React from "react";
 import Image from "next/image";
@@ -6,20 +5,18 @@ import Container from "@/components/UI/Container";
 import Button from "@/components/UI/Button";
 import { redirect } from "next/navigation";
 import { routes } from "@/routes";
+import { getProductById } from "@/services/products";
 
 export default async function ProductDetail(props: {
     params: Params
     searchParams: SearchParams
 }) {
     const params = await props.params;
-    const [id = undefined, ...slug] = params.slug;
+    const [id = undefined] = params.slug;
+    
+    const product = await getProductById(id || "")
 
-    console.log("params", params);
-    console.log("slug", params.slug);
-    console.log("id (slug[0]", id);
-    console.log("el resto del slug",slug)
-
-    const product = productsSample.find((product) => product.id === Number(id));
+    //const product = productsSample.find((product) => product.id === Number(id));
 
     if(!product){
         return redirect(routes.not_found);

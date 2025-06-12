@@ -10,12 +10,13 @@ const categoriesToPreLoad: ICategory[] = [
     { name: 'Smartphones' },
     { name: 'Laptops' },
     { name: 'Tablets' },
-    { name: 'Headphones' },
-    { name: 'Cameras' },
-    { name: 'Printers' },
-    { name: 'Monitors' },
-    { name: 'Storage' },
-    { name: 'Accessories' }
+    { name: 'Smartwathes' },
+    { name: 'Audio' },
+    { name: 'Smart Home' },
+    { name: 'Smartphones' },
+    { name: 'Console' },
+    { name: 'Laptops' },
+    { name: 'Console' }
 ];
 
 export const preLoadCategories = async () => {

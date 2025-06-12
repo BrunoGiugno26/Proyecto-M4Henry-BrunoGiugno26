@@ -1,10 +1,18 @@
-import productsSample from "@/helpers/products"; // Asegúrate de que esta ruta sea correcta para tu archivo de productos
 import Image from "next/image";
 import React from "react";
 import Container from "@/components/UI/Container"
 import ProductList from "./components/ProductList";
+import { getProducts } from "@/services/products";
 
-export default function Home() {
+const getData = async() =>{
+  const products = await getProducts();
+    return{
+      products
+    }
+}
+
+export default async function Home() {
+  const { products } = await getData();
   return (
     <>
       {/* Sección del banner/imagen de héroe */}
@@ -24,7 +32,7 @@ export default function Home() {
           Productos destacados
         </h2>
         <ProductList
-        products={productsSample}
+        products={products || []}
         />
       </Container> 
     </>
