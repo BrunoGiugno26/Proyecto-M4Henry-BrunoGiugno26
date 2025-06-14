@@ -39,12 +39,14 @@ type ButtonVariant =
     interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
         variant?: ButtonVariant;
         label: React.ReactNode;
+        loading?: boolean;
     }
 
     const Button: React.FC<ButtonProps> = ({
         variant = "default",
         label,
         className = "",
+        loading = false,
         ...props
     }) => {
         return (
@@ -54,6 +56,8 @@ type ButtonVariant =
                 {...props}
             >
                 {label}
+                {loading}
+                {loading&& <span>Cargando...</span>}
             </button>
         );
     };
