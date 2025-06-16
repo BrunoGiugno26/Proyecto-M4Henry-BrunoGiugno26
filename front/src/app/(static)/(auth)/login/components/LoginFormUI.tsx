@@ -4,12 +4,16 @@ import Button from "@/components/UI/Button";
 import Input from "@/components/UI/input";
 import { useAuthContext } from "@/context/authContext"; // Importa tu hook de contexto
 import { routes } from "@/routes";
-import { postLogin } from "@/services/auth"; // Se mantiene SIN CAMBIOS (como lo tienes)
+// Importar los tipos de retorno de servicio: ServiceSuccessResult y ServiceErrorResult
+// y UserDataInResponse (que se usa en los tipos de retorno)
+import { postLogin, ServiceSuccessResult, ServiceErrorResult, UserDataInResponse } from "@/services/auth"; 
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
-import { IUser } from "@/types"; // Asegúrate de que esta importación sea correcta (para tu contexto)
-// No importamos AxiosError aquí si no se va a usar axios.isAxiosError en el catch
+import { IUser } from "@/types"; // Asegúrate de que esta importación sea correcta
+import usePublic from "@/hooks/usePublic";
+
+// NOTA: No importamos AxiosError aquí si no se va a usar axios.isAxiosError en el catch
 // import axios, { AxiosError } from "axios"; 
 
 export interface FormDataLogin {
@@ -17,41 +21,16 @@ export interface FormDataLogin {
     password:string;
 }
 
-// === INTERFACES EXACTAS para la respuesta que postLogin (desde tu services/auth.ts) REALMENTE DEVUELVE ===
-// Esto refleja lo que `postLogin` te da, tanto en éxito como en error, sin modificarlo.
-export interface UserDataInResponse { // Datos del usuario si vienen en la respuesta (ej. dentro de 'errors')
-    id?: number;
-    name?: string;
-    email?: string;
-    address?: string;
-    phone?: string;
-    role?: string;
-    credential?: { 
-        id?: number;
-        password?: string;
-    };
-    orders?: unknown[]; 
-}
-
-interface PostLoginResponse {
-    message?: string; // El mensaje general (ej. "Error al inicar sesion" en éxito, o mensaje de error en fallo)
-    errors?: { // Esta propiedad contendrá el token en éxito, o el mensaje de error en fallo.
-        login?: boolean;
-        user?: UserDataInResponse; // Datos del usuario, si vienen
-        token?: string; // <-- ¡Propiedad clave para el éxito!
-    } | string; // O 'errors' puede ser directamente un string (ej. "Credenciales inválidas" en fallo)
-    data?: Record<string, unknown>; // Para el caso de éxito en `services/auth.ts` que retorna `data: res.data`
-}
+// === PostLoginResponse (Ahora es simplemente la unión de los resultados del servicio) ===
+type PostLoginResponse = ServiceSuccessResult<{ token: string; user?: UserDataInResponse }> | ServiceErrorResult;
 
 
 const LoginFormUI = () => {
+    usePublic();
     const router = useRouter();
-    // Obtén la acción 'saveUserData' de tu contexto de autenticación
     const { saveUserData } = useAuthContext(); 
 
     const [formData, setFormData] = useState<FormDataLogin>({
-        //email:"",
-        //password:"",
         email: "bruno@gmail.com",
         password: 'SecurePassword123',
     });
@@ -91,7 +70,6 @@ const LoginFormUI = () => {
 
         setFormErrors(errors);
 
-        // Retorna true si no hay errores
         return !errors.email && !errors.password;
     };
 
@@ -105,67 +83,47 @@ const LoginFormUI = () => {
 
         try {
             setLoading(true);
-            // Casteamos 'res' a nuestra interfaz para que TypeScript entienda la estructura de postLogin
             const res: PostLoginResponse = await postLogin(formData); 
             
-            // === LÓGICA CLAVE: Diferenciar éxito por la presencia del token en 'errors' ===
-            // Esta es la forma de saber si tu `services/auth.ts` actual indicó éxito.
-            if (res.errors && typeof res.errors === 'object' && 'token' in res.errors && typeof res.errors.token === 'string' && res.errors.token.length > 0) {
-                // *** CONSOLE.LOGS PARA DEPURACIÓN Y VISIBILIDAD DE DATOS (ÉXITO) ***
-                console.log("¡Login exitoso! Datos del usuario:", res.errors.user); 
-                console.dir(res.errors.user, { depth: null }); // Para ver el objeto expandido
-                console.log("Token de usuario:", res.errors.token);
+            // === LÓGICA DE ÉXITO/ERROR: Ahora es simplemente `res.success` ===
+            if (res.success) { 
+                const loginData = res.data; 
+
+                console.log("¡Login exitoso! Datos del usuario:", loginData.user); 
+                console.dir(loginData.user, { depth: null }); 
+                console.log("Token de usuario:", loginData.token);
                 
-                // === LLAMADA A saveUserData (login del contexto) con los datos correctos ===
-                if (res.errors.user && res.errors.token) { // Asegurarse de que user y token no son undefined
+                // === LLAMADA A saveUserData (login del contexto) con el payload correcto ===
+                // Verificamos que 'user' y 'token' dentro de 'loginData' existan antes de pasarlos
+                if (loginData.user && loginData.token) { 
                     const payload = {
-                        user: res.errors.user as IUser, // Casteamos a IUser
-                        token: res.errors.token,
-                        login: true // Asumiendo que 'login' significa 'isAuth' y es true en éxito
+                        user: loginData.user as IUser, // Casteamos a IUser
+                        token: loginData.token,
+                        login: true // 'login' en SaveUserPayload es tu flag 'isAuth'
                     };
-                    saveUserData(payload); // Pasamos el payload correctamente estructurado
+                    saveUserData(payload); // <--- ¡ESTA ES LA CORRECCIÓN! Pasamos UN solo objeto payload
                 } else {
-                    console.warn("Login exitoso, pero datos de usuario o token incompletos para guardar en contexto:", res.errors);
+                    console.warn("Login exitoso, pero datos de usuario o token incompletos para guardar en contexto:", loginData);
                 }
                 
-                toast.success("¡Has iniciado sesión correctamente!");
+                toast.success(res.message); 
                 
                 setTimeout(() => {
                     router.push(routes.home);
                 }, 3600);
-            } else {
-                // === LÓGICA PARA ERRORES (cuando no hay token en 'errors') ===
-                let errorMessage = "Ocurrió un error al iniciar sesión.";
-                // Si 'errors' es directamente un string (ej. "Credenciales inválidas")
-                if (typeof res.errors === 'string' && res.errors.length > 0) {
-                    errorMessage = res.errors; 
-                } 
-                // Si 'message' existe y es diferente al mensaje de éxito confuso de tu service
-                else if (res.message && res.message !== "Error al inicar sesion") { 
-                    errorMessage = res.message;
-                } 
-                // Si el error viene en 'data' y tiene 'message'
-                else if (res.data && typeof res.data === 'object' && 'message' in res.data && typeof res.data.message === 'string') { 
-                    errorMessage = res.data.message;
-                }
-                // *** CONSOLE.LOG PARA ERRORES (para ver la respuesta completa del fallo) ***
+            } else { // Si res.success es false (Hubo un error)
                 console.error("Error al iniciar sesión. Respuesta completa:", res); 
-                toast.error(errorMessage);
+                toast.error(res.message); 
             }
             
         } catch (error: unknown) {
-            // === BLOQUE CATCH (ADAPTADO A TU PREFERENCIA DE NO USAR axios.isAxiosError) ===
-            // Este catch se ejecutará si la promesa de postLogin es RECHAZADA (ej. error de red, servidor no responde)
+            // === BLOQUE CATCH ADAPTADO A TU PREFERENCIA ===
             let errorMessage = "Ocurrió un error inesperado al iniciar sesión.";
             
-            if (error instanceof Error) { // Chequeo básico de si es un objeto Error
+            if (error instanceof Error) { 
                 console.error("Error (catch block):", error.message);
                 errorMessage = error.message;
-                // NOTA: Sin axios.isAxiosError aquí, no podemos acceder a error.response de forma segura
-                // para extraer mensajes específicos del backend de un 4xx/5xx.
-                // El mensaje se limitará al error.message general del Error de JS.
             } else {
-                // Para cualquier otro tipo de error desconocido (no es una instancia de Error)
                 console.error("Tipo de error desconocido:", error);
                 errorMessage = "Ocurrió un error inesperado de tipo desconocido.";
             }
@@ -225,7 +183,6 @@ const LoginFormUI = () => {
                         label="¿No tienes cuenta? Regístrate"
                         className="w-full"
                         onClick={() => router.push(routes.register)}
-                        // 'loading' removido si no tiene un spinner/efecto de carga
                     />
                 </div>
             </form>

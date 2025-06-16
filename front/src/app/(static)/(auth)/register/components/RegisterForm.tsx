@@ -5,10 +5,13 @@ import * as yup from 'yup';
 import Input from '@/components/UI/input';
 import FormErrorMsg from '@/components/UI/FormErrorMsg';
 import Button from '@/components/UI/Button';
-import { postRegister } from '@/services/auth';
+// Importa los tipos de retorno de servicio: ServiceSuccessResult y ServiceErrorResult
+// y UserDataInResponse (que se usa en los tipos de retorno)
+import { postRegister, ServiceSuccessResult, ServiceErrorResult, UserDataInResponse } from '@/services/auth'; 
 import { toast } from "react-toastify";
-import { routes } from '@/routes';
-import { useRouter } from 'next/navigation'; // Importado correctamente
+import { routes } from "@/routes";
+import { useRouter } from "next/navigation";
+import usePublic from '@/hooks/usePublic';
 
 const SignupSchema = yup.object().shape({
     name: yup.string().required("El nombre es requerido"),
@@ -35,13 +38,13 @@ export interface FormDataRegister {
     email:string;
 }
 
-const RegisterFormUI = () => { 
-    const router = useRouter(); 
-
-    return( // Y un return explícito para el JSX
+const RegisterFormUI = () => {
+    usePublic()
+    const router = useRouter();
+    return (
         <Formik 
             initialValues={{
-                email: "bruno@gmail.com",
+                email: "bruno@gmail.com", // Cambia esto para cada prueba de registro
                 password: 'SecurePassword123',
                 confirmPassword: 'SecurePassword123', 
                 name: 'Bruno Giugno',
@@ -54,30 +57,39 @@ const RegisterFormUI = () => {
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { confirmPassword,...data } = values;
 
-                try {
-                    const res = await postRegister(data);
-                    console.log("Respuesta completa de postRegister:", res); 
+                try{
+                    const res: ServiceSuccessResult<UserDataInResponse> | ServiceErrorResult = await postRegister(data); 
 
-                    if (res.errors && res.errors.id) {
-                        toast.success("El usuario se creó correctamente");
+                    // === LÓGICA CLAVE: VERIFICAR res.success ===
+                    if (res.success){ // <--- ¡CAMBIO AQUÍ! Ahora simplemente verificamos 'success'
+                        toast.success(res.message); // El mensaje de éxito viene en res.message
+                        // Si quieres ver los datos del usuario registrado:
+                        console.log("Usuario registrado exitosamente:", res.data); 
+                        
                         setTimeout(()=>{
                             router.push(routes.login)
                         },3600)
-                    } else {
-                        toast.error("Ocurrió un error al registrar el usuario");
+                    } else { // Si res.success es false (Hubo un error)
+                        toast.error(res.message); // El mensaje de error viene en res.message
+                        // Los detalles del error estarían en res.errors (si existen)
+                        console.error("Detalles del error de registro:", res.errors); 
                     }
 
                 } catch (error: unknown) {
-                    let errorMessage = "Ocurrió un error al registrar el usuario";
+                    let errorMessage = "Ocurrió un error inesperado al registrar el usuario.";
+                    
+                    // Manejo básico de errores para la consola
                     if (error instanceof Error) {
-                        console.error("Error:", error.message);
+                        console.error("Error (catch block):", error.message);
                         errorMessage = error.message;
+                    } else {
+                        console.error("Tipo de error desconocido:", error);
+                        errorMessage = "Ocurrió un error inesperado de tipo desconocido.";
                     }
                     toast.error(errorMessage);
                 } finally {
-                    console.log("Form submitted with values",data);
+                    // Puedes poner setLoading(false) aquí si tienes un estado de carga global
                 }
-                console.log("To sumbit:",data);
             }}
         >
             {({ errors, touched, handleChange, handleBlur, values, isSubmitting, handleSubmit }) => (
@@ -175,7 +187,7 @@ const RegisterFormUI = () => {
                 </form>
             )}
         </Formik>
-    ) 
-}; 
+    );
+};
 
 export default RegisterFormUI;

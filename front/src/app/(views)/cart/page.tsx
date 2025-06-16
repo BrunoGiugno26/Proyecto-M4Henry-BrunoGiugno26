@@ -5,7 +5,7 @@ import productsSample from "@/helpers/products";
 import Image from "next/image"; 
 import Container from "@/components/UI/Container";
 import { IProduct } from "@/types";
-import Button from "@/components/UI/Button";
+import CreateOrderBtn from "./components/CreateOrderBtn";
 
 const CartPage = () => {
 const showCartItems = true; 
@@ -23,9 +23,7 @@ return (
     <div className="bg-greay shadow-md rounded-lg p-6 mb-6"> 
         <div className="flex items-center justify-between text-xl font-semibold mb-8 p-6">
             <h2>Productos en el Carrito</h2>
-            <Button 
-                label="Crear Orden"
-            />
+            <CreateOrderBtn/>
         </div>
 
         {showCartItems ? (

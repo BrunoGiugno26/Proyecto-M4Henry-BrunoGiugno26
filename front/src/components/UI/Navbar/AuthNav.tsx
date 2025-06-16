@@ -1,14 +1,23 @@
 "use client"
 import React from "react";
-import Link from "next/link";
 import { routes } from "@/routes";
 import { useAuthContext } from "@/context/authContext";
+import { RiUser3Fill } from "react-icons/ri";
+import { IoMdLogOut } from "react-icons/io";
+import Link from "next/link";
 
 const AuthNav = () => {
     const { user,isAuth,resetUserData } = useAuthContext();
+    console.log("user",user);
+
     const logout = () =>{
-        resetUserData()
+        resetUserData();
+
         location.href = routes.home
+    };
+
+    if(isAuth === null){
+        return <p>...Cargando</p>
     }
 
     if(isAuth){
@@ -18,11 +27,16 @@ const AuthNav = () => {
         // console.log("==> Usuario actual en AuthNav (seguimiento persistente - JSON):", JSON.stringify(user, null, 2));
         return(
             <div className="flex items-center justify-end space-x-4 rtl:space-x-reverse">
+                <Link href={routes.profile} className="flex gap-4 items-center">
                 <span>{user?.name ||"Nombre del Usuario"}</span>
-                <button className = "text-sm text-primary-500 dark:text-blue hover:underline" onClick={
-                    logout
-                }>
-                    Logout
+
+                <div className="w-6 h-6 flex items-center justify-center rounded-full bg-red-50 text-red-400">
+                    <RiUser3Fill size={24} />
+                </div>
+                </Link>
+
+                <button className = "text-sm text-primary-500 dark:text-blue hover:underline" onClick={logout}>
+                <IoMdLogOut className="h-5 w-5" />
                 </button>
             </div>
         );

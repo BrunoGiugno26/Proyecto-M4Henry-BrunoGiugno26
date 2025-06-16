@@ -1,6 +1,31 @@
 import Container from "@/components/UI/Container";
 import { profile, profileOrders } from "@/helpers/profile-res";
+import { Metadata, ResolvingMetadata } from "next";
 import React from "react";
+import DataUser from "./components/DataUser";
+
+
+    export async function generateMetadata(
+  { params, searchParams }: {
+    params: Promise<{slug:string}>;
+    searchParams: Promise<{[key:string]: string | string[] | undefined}>;
+  },
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const slug = (await params).slug
+ 
+  // fetch post information
+  const user ={
+    name:"Usuario de Prueba",
+    email:"",
+  }
+
+  return{
+    title:`Perfil de ${user.name} | Giugno Distribuciones`,
+    description: "Ecommerce de venta de productos de tecnologia"
+  }
+}
+
 
 const ProfilePage = () => {
 const user = profile.user;
@@ -11,13 +36,11 @@ return (
     <div className="flex flex-col items-center justify-center p-4">
         <h1 className="text-2xl font-bold m-4">Perfil de Usuario</h1>
         <div className="bg-white shadow-md rounded-lg p-6 w-full ">
-        <h2 className="text-xl font-semibold mb-2">{user.name}</h2>
-        <p className="text-gray-700 mb-1">Email: {user.email}</p>
-        <p className="text-gray-700 mb-1">Dirección: {user.address}</p>
-        <p className="text-gray-700 mb-1">Teléfono: {user.phone}</p>
-        <p className="text-gray-700 mb-4">Rol: {user.role}</p>
-        <h3 className="text-lg font-semibold mb-2">Órdenes</h3>
+    <DataUser/>
+        
 
+
+        <h3 className="text-lg font-semibold mb-2">Órdenes</h3>
         {orders.length > 0 ? (
             orders.map((order) => {
                 const total = order.products && order.products.length > 0

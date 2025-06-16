@@ -2,10 +2,10 @@ import { Params, SearchParams } from "@/types";
 import React from "react";
 import Image from "next/image";
 import Container from "@/components/UI/Container";
-import Button from "@/components/UI/Button";
 import { redirect } from "next/navigation";
 import { routes } from "@/routes";
 import { getProductById } from "@/services/products";
+import CardAddBtn from "@/components/CartAddBtn";
 
 export default async function ProductDetail(props: {
     params: Params
@@ -47,9 +47,8 @@ export default async function ProductDetail(props: {
                                     {product.stock > 0 ? `In Stock: ${product.stock}` : "Sin Stock"}
                                 </span>
                             </div>
-                            <Button
-                            label= "Añadir al carrito"
-                            className="w-full"
+                            <CardAddBtn
+                            productId={id || ""}
                             />
                         </div>
                     </div>

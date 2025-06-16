@@ -3,7 +3,7 @@ import React, { FC } from "react";
 import Image from "next/image"; 
 import Link from "next/link";
 import { routes } from "@/routes";
-import Button from "@/components/UI/Button";
+import CardAddBtn from "@/components/CartAddBtn";
 
 const ProductCard: FC<Partial<IProduct>> = ({id,name, description, price, stock, image}) => { // Asegúrate de que 'id' se pasa aquí
   // Construye la ruta de detalle del producto si usas IDs
@@ -52,10 +52,9 @@ return (
             {stock !== undefined ? `Stock: ${stock}` : "Sin stock"}
         </span>
           {/* MANTENEMOS COMO <a> ENLACE CON SUS ESTILOS DE COLOR PRIMARY */}
-        <Button
-        label= "Añadir al carrito"
-        className="w-full"
-        />
+      <CardAddBtn
+      productId={id || ""}
+      />
         </div>
     </div>
     </div>

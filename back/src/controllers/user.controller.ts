@@ -26,5 +26,6 @@ export const login = catchedController(async (req: Request, res: Response) => {
     login: true,
     user: user.user,
     token: user.token,
+    message: "Incio de sesion exitoso",
   });
 });
