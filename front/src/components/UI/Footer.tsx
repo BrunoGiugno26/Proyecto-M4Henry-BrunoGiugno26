@@ -13,7 +13,7 @@ const Footer = () => {
                     <div className="sm:flex sm:items-center sm:justify-between">
                         <Link href="/" className="flex items-center space-x-3 rtl:space-x-reverse">
                             <Image
-                                src="/images/App-Logo.png" 
+                                src="/images/app-logo.png" 
                                 alt="Giugno-Distribuciones" 
                                 width={40} 
                                 height={40} 
