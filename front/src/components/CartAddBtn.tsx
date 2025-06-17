@@ -4,15 +4,22 @@ import Button from "./UI/Button";
 import { useAuthContext } from "@/context/authContext";
 import { routes } from "@/routes";
 import Link from "next/link";
+import { useCartContext } from "@/context/cartContext";
+import { IProduct } from "@/types";
+import { toast } from "react-toastify";
 
-const CardAddBtn = ({ productId}:{
-    productId:string | number;
+const CardAddBtn = ({ product }:{
+    product:Partial<IProduct>;
 }) =>{
-    
     const { isAuth } = useAuthContext();
+    const { addToCart,isProductInCart } = useCartContext();
+    const isOnCart = isProductInCart(product.id || 0);
+
     const onAddClick = () =>{
-        console.log("Producto a añadir al carrito ",productId);
-        
+        addToCart(product);
+        toast.success(
+            `Producto ${product.name} añadido al carrito`
+        )
     };
 
     if(isAuth === null){
@@ -30,10 +37,10 @@ const CardAddBtn = ({ productId}:{
 
     return(
         <Button
-            label="Añadir al carrito"
-            className="w-full bg-primary-500 hover:bg-secondary-300 text-white font-semibold py-2 px-4 rounded"
-            onClick={onAddClick}
-        />
+                className="w-full bg-primary-500 hover:bg-secondary-300 text-white font-semibold py-2 px-4 rounded"
+                onClick={onAddClick} disabled = {isOnCart}
+                label ={!isOnCart ? "Añadir al carrito": "Añadido al carrito"}
+            />
     )
 }
 

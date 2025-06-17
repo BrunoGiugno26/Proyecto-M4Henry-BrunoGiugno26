@@ -5,8 +5,16 @@ import Link from "next/link";
 import { routes } from "@/routes";
 import CardAddBtn from "@/components/CartAddBtn";
 
-const ProductCard: FC<Partial<IProduct>> = ({id,name, description, price, stock, image}) => { // Asegúrate de que 'id' se pasa aquí
-  // Construye la ruta de detalle del producto si usas IDs
+const ProductCard: FC<Partial<IProduct>> = (product) =>{
+  const{
+    name,
+    description,
+    price,
+    stock,
+    image,
+    id
+  } = product
+
 
   const generateUrl = (id:string | number) => {
     return `${routes.product_detail}/${id}/${name?.toLowerCase().replace(/\s+/g, '-')}`;
@@ -53,7 +61,7 @@ return (
         </span>
           {/* MANTENEMOS COMO <a> ENLACE CON SUS ESTILOS DE COLOR PRIMARY */}
       <CardAddBtn
-      productId={id || ""}
+      product={product}
       />
         </div>
     </div>

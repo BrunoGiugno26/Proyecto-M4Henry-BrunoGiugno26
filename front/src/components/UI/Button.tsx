@@ -38,7 +38,7 @@ type ButtonVariant =
 
     interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
         variant?: ButtonVariant;
-        label: React.ReactNode;
+        label?: React.ReactNode;
         loading?: boolean;
     }
 
@@ -52,12 +52,18 @@ type ButtonVariant =
         return (
             <button
                 type="button"
-                className={cs`${variantClasses[variant]} ${className}`}
+                className={cs(
+                    variantClasses[variant],
+                    className,
+                    {
+                        "opacity-50 cursor-not-allowed": props.disabled,
+                    }
+                )}
+                disabled={props.disabled}
                 {...props}
             >
                 {label}
-                {loading}
-                {loading&& <span>Cargando...</span>}
+                {loading && <span className="ml-2">Cargando...</span>}
             </button>
         );
     };

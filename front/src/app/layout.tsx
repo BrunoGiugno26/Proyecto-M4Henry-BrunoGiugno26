@@ -4,6 +4,7 @@ import "../styles/reset.css";
 import "../styles/globals.css";
 import { Bounce, ToastContainer } from "react-toastify";
 import { AuthProvider } from "@/context/authContext";
+import { CartProvider } from "@/context/cartContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,7 +29,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <AuthProvider>
+      <AuthProvider>
+        <CartProvider>
         {children}
         <ToastContainer
         position="top-right"
@@ -42,8 +44,9 @@ export default function RootLayout({
         pauseOnHover
         theme="light"
         transition={Bounce}
-      />
-        </AuthProvider>
+        />
+        </CartProvider>
+      </AuthProvider>
       </body>
     </html>
   );

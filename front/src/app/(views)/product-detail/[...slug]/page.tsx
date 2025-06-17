@@ -48,7 +48,7 @@ export default async function ProductDetail(props: {
                                 </span>
                             </div>
                             <CardAddBtn
-                            productId={id || ""}
+                            product ={product}
                             />
                         </div>
                     </div>
