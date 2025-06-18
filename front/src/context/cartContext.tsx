@@ -13,6 +13,7 @@ type CartContextType = {
     addToCart:(product:Partial<IProduct>) => void;
     removerFromCart:(productId:number) => void;
     isProductInCart:(productId:number) => boolean;
+    resetCart:() => void;
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -27,7 +28,13 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     const addToCart = (product: Partial<IProduct>) =>{
         setCart((prevCart) => [...(prevCart || []), product]);
         setTotal((prevTotal) => (prevTotal || 0) + 1);
-    }
+        setPriceTotal((prevPriceTotal) => {
+            if(prevPriceTotal === undefined || prevPriceTotal < 0){
+                return product.price || 0;
+            }
+            return prevPriceTotal + (product.price || 0);
+        });
+    };
 
     const removerFromCart = (productId:number) =>{
         setCart((prevCart) =>{
@@ -43,6 +50,25 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
             }
             return prevTotal -1;
         });
+
+        setPriceTotal((prevPriceTotal) => {
+            if(prevPriceTotal === undefined || prevPriceTotal <= 0){
+                return 0;
+            }
+            const productToRemove = cart?.find((item) => item.id === productId);
+            return(
+                prevPriceTotal - (productToRemove?.price || 0)
+            ); // Restar el precio del producto eliminado
+            });
+        ;
+    };
+
+    const resetCart = () =>{
+        setCart([]);
+        setTotal(0);
+        setPriceTotal(0);
+        localStorage.removeItem(CART_LOCAL_STORAGE_KEY);
+        localStorage.removeItem(CART_TOTAL_LOCAL_STORAGE_KEY);
     };
 
     const isProductInCart = (productId:number) =>{
@@ -76,15 +102,15 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
 
     //Agregados
 
-    useEffect(() =>{
-        if(!cart || cart.length === 0){
-            setPriceTotal(0);
-            return;
-        }
+    //useEffect(() =>{
+    //    if(!cart || cart.length === 0){
+    //        setPriceTotal(0);
+    //        return;
+    //    }
 
-        const totalPrice = cart.reduce((acc,item) => acc + (item.price || 0),0);
-        setPriceTotal(totalPrice);
-    },[cart])
+    //    const totalPrice = cart.reduce((acc,item) => acc + (item.price || 0),0);
+    //    setPriceTotal(totalPrice);
+    //},[cart])
 
     return (
         <CartContext.Provider
@@ -96,7 +122,8 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
           // Actions
             addToCart,
             removerFromCart,
-            isProductInCart
+            isProductInCart,
+            resetCart,
         }
     }
     >

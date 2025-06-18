@@ -1,36 +1,28 @@
-"use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 interface GenericPortalProps {
-    children: React.ReactNode;
-    containerId?: string;
+  children: React.ReactNode;
+  containerId?: string;
 }
 
 const GenericPortal = ({ children, containerId }: GenericPortalProps) => {
-    const [mounted, setMounted] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [container, setContainer] = useState<HTMLElement | null>(null);
 
-    const container = useMemo(() => {
-    if (typeof window === "undefined") return null;
-
+  useEffect(() => {
+    setMounted(true);
     if (containerId) {
-        const el = document.getElementById(containerId);
-      return el || null; // Asegura null si no se encuentra
+      const el = document.getElementById(containerId);
+      setContainer(el);
+    } else {
+      setContainer(document.body);
     }
+  }, [containerId]);
 
-    return document.body; // Por defecto, renderiza en <body>
-  }, [containerId]); // El useMemo se recalcula si containerId cambia
+  if (!mounted || !container) return null;
 
-useEffect(() => {
-    setMounted(true); // Marca el componente como montado una vez que se renderiza
-    // Este useEffect se ejecuta solo una vez al montar el componente (debido al array de dependencias vacío [])
-}, []); 
-
-  // Si el componente aún no está montado (primera renderización) o no hay un contenedor válido, no renderiza nada.
-if (!mounted || !container) return null;
-
-  // Usa createPortal para renderizar los 'children' dentro del 'container' del DOM
-return createPortal(children, container);
+  return createPortal(children, container);
 };
 
 export default GenericPortal;

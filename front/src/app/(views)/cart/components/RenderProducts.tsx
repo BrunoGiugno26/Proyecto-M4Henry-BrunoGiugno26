@@ -11,9 +11,8 @@ const RenderProducts = () =>{
     const {cart,removerFromCart,priceTotal} = useCartContext();
         const showCartItems = cart && cart.length > 0; 
         
- // === FUNCIÓN onDelete - CORREGIDA LA SINTAXIS ===
     const onDelete = (crrP: Partial<IProduct>) =>{
-        if (crrP.id !== undefined) { // Asegúrate de que el id no sea undefined
+        if (crrP.id !== undefined) { // Asegúra de que el id no sea undefined
             removerFromCart(crrP.id);
             toast.success(`Producto ${crrP.name || ''} eliminado del carrito`); // Fallback para crrP.name
         }
@@ -63,6 +62,7 @@ const RenderProducts = () =>{
                     // Si showCartItems es false, muestra el mensaje de carrito vacío
                     <p className="text-red-500">No hay productos en el carrito.</p>
                     )}
+                    
                     <GenericPortal containerId="total-container">
                         <p>Total: ${priceTotal.toFixed(2)}</p>
                     </GenericPortal>
