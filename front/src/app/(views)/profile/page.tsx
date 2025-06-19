@@ -5,23 +5,24 @@ import DataUser from "./components/DataUser";
 import OrdersUser from "./components/OrdersUser";
 
 
-    export async function generateMetadata(
-  { params, searchParams }: {
-    params: Promise<{slug:string}>;
-    searchParams: Promise<{[key:string]: string | string[] | undefined}>;
+export async function generateMetadata(
+  { params }: { // 'params' se usa para 'slug'
+    params: {slug:string};
   },
-  parent: ResolvingMetadata
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _parent: ResolvingMetadata // Usar '_parent' y la directiva Eslint
 ): Promise<Metadata> {
-  const slug = (await params).slug
- 
-  // fetch post information
-  const user ={
-    name:"Usuario de Prueba",
+  const { slug } = params; // 'slug' se extrae de 'params'
+  
+  // fetch post information (si esto es un placeholder y no se usa, Eslint lo marcará)
+  const user ={ // 'user' se usa en el title de la Metadata
+    name:"Usuario",
     email:"",
   }
 
   return{
-    title:`Perfil de ${user.name} | Giugno Distribuciones`,
+     // === ¡AQUÍ ES DONDE SE USA 'slug' PARA RESOLVER EL ERROR DE ESLINT! ===
+    title:`Perfil de ${slug || user.name || "Usuario"} | Giugno Distribuciones`, // Usamos slug o user.name como fallback
     description: "Ecommerce de venta de productos de tecnologia"
   }
 }

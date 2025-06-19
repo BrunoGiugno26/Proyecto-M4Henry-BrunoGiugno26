@@ -15,10 +15,6 @@ export const navbarLinks: NavbarItemProps[] = [
     href: routes.profile,
 },
 {
-    label: "Productos",
-    href: routes.product_detail,
-},
-{
     label: "Landing",
     href: routes.landing
 },
