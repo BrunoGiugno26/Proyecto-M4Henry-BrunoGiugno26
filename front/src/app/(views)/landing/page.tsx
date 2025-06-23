@@ -69,7 +69,7 @@ return (
             <p className="text-gray-600 leading-relaxed">
                 Giugno Distribuciones es tu aliado tecnológico. Nos dedicamos a ofrecer los mejores productos electrónicos del mercado, con un enfoque en la calidad, la innovación y un servicio al cliente excepcional. Nuestra misión es acercarte el futuro, hoy.
             </p>
-            <Link href={routes.landing} className="inline-block mt-6">
+            <Link href={routes.about} className="inline-block mt-6">
                 <Button
                 label="Conocer mas"
                 className="px-6 py-3 text-lg font-semibold bg-secondary-500 hover:bg-secondary-400 transition-colors shadow-lg"
