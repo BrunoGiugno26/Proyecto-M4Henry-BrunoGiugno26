@@ -18,7 +18,6 @@ const Navbar = () =>{
                         width={40} 
                         height={40} 
                         className="h-10" 
-                                        
                     />
             <span className="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">Giugno Distribuciones</span>
         </Link>
