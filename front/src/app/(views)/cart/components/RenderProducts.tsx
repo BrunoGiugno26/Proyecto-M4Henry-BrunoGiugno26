@@ -40,7 +40,7 @@ const RenderProducts = () =>{
                                 </div>
                             )}
                             
-                            <div>
+                            <div className="flex-1 min-h-[70px]">
                                 <h3 className="text-lg font-semibold">{product.name}</h3>
                                 <p>
                                     <strong>Precio:</strong> ${product.price}
@@ -53,7 +53,7 @@ const RenderProducts = () =>{
                             <div className="flex items-center">
                                 <button
                                     onClick={() => onDelete(product)}>
-                                    <BsTrash3 className="w-9 h-9 hover:text-gray-400 transition-colors" />
+                                    <BsTrash3 className="w-5 h-5 hover:text-gray-400 transition-colors" />
                                 </button>
                             </div>
                         </div>

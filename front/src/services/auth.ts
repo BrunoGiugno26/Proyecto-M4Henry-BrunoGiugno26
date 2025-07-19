@@ -113,11 +113,30 @@ export const postLogin = async (data:FormDataLogin): Promise<ServiceSuccessResul
 
     } catch (e:unknown){
         const axiosError = e as AxiosError<BackendErrorRawResponse>;
-        console.warn("Error en postLogin (catch block):", axiosError.message, axiosError.response?.data);
+        console.warn("Error en postLogin (catch block - raw):", axiosError.message, axiosError.response?.data);
+
+        let errorMessage = "Error al iniciar sesión. Por favor, verifica tus credenciales"
+
+        const backendRawMessage = axiosError.response?.data?.message;
+
+        if(backendRawMessage){
+            const lowerCaseMessage = backendRawMessage.toLowerCase();
+
+            if(
+                lowerCaseMessage.includes("invalid password") ||
+                lowerCaseMessage.includes("email not found")||
+                lowerCaseMessage.includes("user does not exist")||
+                lowerCaseMessage.includes("credenciales incorrectas")
+            ){
+                errorMessage = "Usuario o contraseña incorrecto"
+            } else{
+                errorMessage = backendRawMessage
+            }
+        }
 
     return{
         success: false,
-            message: axiosError.response?.data?.message || "Error al iniciar sesion",
+            message: errorMessage,
             errors: axiosError.response?.data?.errors || axiosError.message || "Error desconocido",
     }}
 }
